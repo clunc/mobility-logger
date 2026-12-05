@@ -1,13 +1,15 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
+	import DayNavigation from '$lib/components/DayNavigation.svelte';
+	import ExtraStretch from '$lib/components/ExtraStretch.svelte';
 	import StretchCard from '$lib/components/StretchCard.svelte';
 	import HistoryList from '$lib/components/HistoryList.svelte';
 	import StretchTimer from '$lib/components/StretchTimer.svelte';
 	import { appendHistory, deleteHistoryEntry, fetchHistory } from '$lib/api/history';
-	import { createSession, DEFAULT_HOLD_SECONDS, todayString } from '$lib/stretch';
+	import { createSession, entryDay, entryTimes, localDay, shiftDay } from '$lib/stretch';
 	import type { HistoryEntry, SessionStretch, StretchTemplate } from '$lib/types';
 	import type { PageData } from './$types';
-	import { invalidateAll } from '$app/navigation';
+	import { invalidateAll, replaceState } from '$app/navigation';
 
 	export let data: PageData;
 
@@ -17,7 +19,12 @@
 	let holdTimerStatus: 'idle' | 'active' | 'warning' | 'done' = 'idle';
 	let holdTimerInterval: ReturnType<typeof setInterval> | null = null;
 	let holdHideTimeout: ReturnType<typeof setTimeout> | null = null;
-	let activeHold: { stretchIdx: number; holdIdx: number; endsAt: number } | null = null;
+	let activeHold: HistoryEntry | null = null;
+	let today = localDay();
+	let selectedDay = today;
+	let saving = false;
+	let fetchGeneration = 0;
+	let templateWatcher: ReturnType<typeof setInterval> | null = null;
 	let pollInterval: ReturnType<typeof setInterval> | null = null;
 	let ready = false;
 	let loadError = '';
@@ -37,69 +44,100 @@
 		const filtered = order.map((id) => lookup.get(id)).filter(Boolean) as StretchTemplate[];
 		return { template: filtered, missing };
 	};
-	let lastRegimenKey = '';
-	let regimenKey = '';
-	let autoRegimenLabel = 'Auto (today)';
 	let regimenMissing: string[] = [];
 	const resolveMissingLabel = (id: string) => {
 		const stretch = data.stretchTemplate.find((entry) => entry.id === id);
 		return stretch ? `${stretch.name} (${id})` : id;
 	};
 
-	const ensureStretchInSession = (stretchName: string) => {
-		const existing = currentSession.find((s) => s.name === stretchName);
-		if (existing) return existing;
+	function rebuildSession(keepEdits: boolean) {
+		const weekDay = new Date(`${selectedDay}T12:00:00`).getDay();
+		const regimen = getEffectiveRegimen(regimenMode, weekDay);
+		const { template, missing } = getRegimenTemplate(data.stretchTemplate, regimen);
+		if (activeHold && entryDay(activeHold) === selectedDay && !template.some((item) => item.name === activeHold?.stretch)) {
+			const activeStretch = data.stretchTemplate.find((item) => item.name === activeHold?.stretch);
+			if (activeStretch) template.push(activeStretch);
+		}
+		const session = createSession(template, history, selectedDay);
+		regimenMissing = missing;
+		currentSession = keepEdits ? mergeInProgressSession(session) : session;
+	}
 
-		const template = data.stretchTemplate.find((s) => s.name === stretchName);
-		if (!template) return null;
+	function selectDay(day: string) {
+		today = localDay();
+		if (day > today || day === selectedDay) return;
+		selectedDay = day;
+		const url = new URL(window.location.href);
+		if (day === today) url.searchParams.delete('day');
+		else url.searchParams.set('day', day);
+		replaceState(url, {});
+		rebuildSession(false);
+	}
 
-		const [sessionStretch] = createSession([template], history);
-		if (!sessionStretch) return null;
-
-		currentSession = [...currentSession, sessionStretch];
-		return sessionStretch;
-	};
-
-	onMount(async () => {
-		try {
-			history = await fetchHistory();
-		} catch (error) {
-			console.error(error);
-			loadError = 'Could not load history. Changes will not be saved.';
-		} finally {
-			const effectiveRegimen = getEffectiveRegimen(regimenMode, new Date().getDay());
-			const { template, missing } = getRegimenTemplate(data.stretchTemplate, effectiveRegimen);
-			regimenMissing = missing;
-			currentSession = createSession(template, history);
-			resumeActiveTimerFromHistory();
-			ready = true;
-			pollInterval = setInterval(syncHistory, 15000);
-			if (import.meta.env.DEV) {
-				startTemplateWatcher();
+	function swipeDays(node: HTMLElement) {
+		let start: Touch | undefined;
+		function begin(event: TouchEvent) {
+			const target = event.target as Element;
+			start = event.touches.length === 1 && !target.closest('input, select, button, summary, a')
+				? event.touches[0] : undefined;
+		}
+		function end(event: TouchEvent) {
+			const touch = event.changedTouches[0];
+			if (!start || !touch) return;
+			const dx = touch.clientX - start.clientX;
+			const dy = touch.clientY - start.clientY;
+			start = undefined;
+			if (ready && !event.touches.length && Math.abs(dx) >= 60 && Math.abs(dx) > 2 * Math.abs(dy)) {
+				selectDay(shiftDay(selectedDay, dx > 0 ? -1 : 1));
 			}
 		}
+		function cancel() { start = undefined; }
+		node.addEventListener('touchstart', begin, { passive: true });
+		node.addEventListener('touchend', end, { passive: true });
+		node.addEventListener('touchcancel', cancel);
+		return { destroy() {
+			node.removeEventListener('touchstart', begin);
+			node.removeEventListener('touchend', end);
+			node.removeEventListener('touchcancel', cancel);
+		} };
+	}
+
+	onMount(() => {
+		today = localDay();
+		const url = new URL(window.location.href);
+		const requested = url.searchParams.get('day');
+		selectedDay = requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) && requested <= today &&
+			localDay(new Date(`${requested}T12:00:00`)) === requested ? requested : today;
+		void syncHistory();
+		pollInterval = setInterval(syncHistory, 15000);
+		if (import.meta.env.DEV) startTemplateWatcher();
 	});
 
 	onDestroy(() => {
 		if (holdTimerInterval) clearInterval(holdTimerInterval);
 		if (holdHideTimeout) clearTimeout(holdHideTimeout);
 		if (pollInterval) clearInterval(pollInterval);
+		if (templateWatcher) clearInterval(templateWatcher);
 	});
 
 	async function syncHistory() {
+		today = localDay();
+		if (saving) return;
+		const generation = ++fetchGeneration;
 		try {
 			const latest = await fetchHistory();
+			if (generation !== fetchGeneration) return;
 			history = latest;
-			const effectiveRegimen = getEffectiveRegimen(regimenMode, new Date().getDay());
-			const { template, missing } = getRegimenTemplate(data.stretchTemplate, effectiveRegimen);
-			regimenMissing = missing;
-			currentSession = mergeInProgressSession(createSession(template, history));
+			loadError = '';
+			resumeActiveTimerFromHistory();
+			rebuildSession(ready);
 		} catch (error) {
-			console.error('Failed to refresh history', error);
-			loadError = 'Could not refresh history from server.';
+			if (generation !== fetchGeneration) return;
+			console.error(error);
+			loadError = 'Could not load stretch history.';
+		} finally {
+			if (generation === fetchGeneration) ready = true;
 		}
-
-		resumeActiveTimerFromHistory();
 	}
 
 	function adjustDuration(stretchIdx: number, holdIdx: number, delta: number) {
@@ -127,86 +165,53 @@
 			return;
 		}
 
-		await startHoldAndLog(stretchIdx, holdIdx);
+		const stretch = currentSession[stretchIdx];
+		await changeEntry({
+			stretch: stretch.name, holdNumber: hold.holdNumber, durationSeconds: hold.durationSeconds,
+			...entryTimes(selectedDay)
+		}, false);
 	}
 
-	async function startHoldAndLog(stretchIdx: number, holdIdx: number) {
-		const stretch = currentSession[stretchIdx];
-		const hold = stretch.holds[holdIdx];
-		if (hold.completed) return;
-
-		const timestamp = new Date().toISOString();
-		hold.completed = true;
-		hold.timestamp = timestamp;
-
-		const entry: HistoryEntry = {
-			stretch: stretch.name,
-			holdNumber: hold.holdNumber,
-			durationSeconds: hold.durationSeconds,
-			timestamp
-		};
-
-		history = [entry, ...history];
-		currentSession = [...currentSession];
-
-		if (!loadError) {
-			try {
-				await appendHistory([entry]);
-				await syncHistory();
-			} catch (error) {
-				console.error(error);
-				loadError = 'Could not save history. Changes will not be saved.';
-			}
-		}
-
-		startTimerForEntry(stretchIdx, holdIdx, entry);
+	function logExtra(stretch: string, holdNumber: number, durationSeconds: number) {
+		const now = new Date();
+		return changeEntry({
+			stretch, holdNumber, durationSeconds, isExtra: true,
+			...entryTimes(selectedDay, now), recordedAt: now.toISOString()
+		}, false);
 	}
 
-	async function undoHold(stretchIdx: number, holdIdx: number) {
+	function undoHold(stretchIdx: number, holdIdx: number) {
 		const stretch = currentSession[stretchIdx];
 		const hold = stretch.holds[holdIdx];
-		if (!hold.completed || !hold.timestamp) return;
+		const entry = history.find((item) => item.stretch === stretch.name &&
+			item.holdNumber === hold.holdNumber && item.timestamp === hold.timestamp);
+		if (entry) void changeEntry(entry, true);
+	}
 
-		const entry = {
-			stretch: stretch.name,
-			holdNumber: hold.holdNumber,
-			timestamp: hold.timestamp
-		};
-
+	async function changeEntry(entry: HistoryEntry, remove: boolean) {
+		if (saving) return false;
+		saving = true;
+		fetchGeneration++;
 		try {
-			await deleteHistoryEntry(entry);
+			if (remove) {
+				await deleteHistoryEntry(entry);
+				history = history.filter((item) => item.stretch !== entry.stretch ||
+					item.holdNumber !== entry.holdNumber || item.timestamp !== entry.timestamp);
+			} else {
+				await appendHistory([entry]);
+				history = [entry, ...history].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
+			}
 			loadError = '';
+			resumeActiveTimerFromHistory();
+			rebuildSession(true);
+			return true;
 		} catch (error) {
 			console.error(error);
-			loadError = 'Could not delete entry. History remains unchanged.';
-			return;
+			loadError = remove ? 'Could not undo that hold.' : 'Could not save that hold.';
+			return false;
+		} finally {
+			saving = false;
 		}
-
-		const index = history.findIndex(
-			(h) =>
-				h.stretch === entry.stretch &&
-				h.holdNumber === entry.holdNumber &&
-				h.timestamp === entry.timestamp
-		);
-
-		if (index !== -1) {
-			history.splice(index, 1);
-			history = [...history];
-		}
-
-		hold.completed = false;
-		hold.timestamp = null;
-		currentSession = [...currentSession];
-
-		if (
-			activeHold &&
-			activeHold.stretchIdx === stretchIdx &&
-			activeHold.holdIdx === holdIdx
-		) {
-			resetHoldTimer();
-		}
-
-		await syncHistory();
 	}
 
 	function resetHoldTimer() {
@@ -220,29 +225,16 @@
 		activeHold = null;
 	}
 
-	function startTimerForEntry(
-		stretchIdx: number,
-		holdIdx: number,
-		entry: Pick<HistoryEntry, 'timestamp' | 'durationSeconds'>
-	) {
+	function startTimerForEntry(entry: HistoryEntry) {
 		resetHoldTimer();
-
-		const duration = Math.max(1, Math.round(entry.durationSeconds || DEFAULT_HOLD_SECONDS));
-		const startedAt = new Date(entry.timestamp).getTime();
-		const endsAt = startedAt + duration * 1000;
+		const endsAt = Date.parse(entry.recordedAt ?? entry.timestamp) + entry.durationSeconds * 1000;
 		const now = Date.now();
-
-		if (Number.isNaN(startedAt) || endsAt <= now) {
-			resetHoldTimer();
-			return;
-		}
-
-		activeHold = { stretchIdx, holdIdx, endsAt };
+		activeHold = entry;
 		holdTimeRemaining = Math.round((endsAt - now) / 1000);
 		holdTimerStatus = holdTimeRemaining <= 5 ? 'warning' : 'active';
 
 		holdTimerInterval = setInterval(() => {
-			const remainingMs = (activeHold?.endsAt ?? 0) - Date.now();
+			const remainingMs = endsAt - Date.now();
 			holdTimeRemaining = Math.max(0, Math.round(remainingMs / 1000));
 
 			if (holdTimeRemaining <= 0) {
@@ -264,43 +256,17 @@
 
 	function resumeActiveTimerFromHistory() {
 		const now = Date.now();
-		const latestActive = history
-			.filter((entry) => {
-				const started = new Date(entry.timestamp).getTime();
-				if (Number.isNaN(started)) return false;
-				return started + entry.durationSeconds * 1000 > now;
-			})
-			.sort((a, b) => (a.timestamp < b.timestamp ? 1 : -1))[0];
-
+		const started = (entry: HistoryEntry) => Date.parse(entry.recordedAt ?? entry.timestamp);
+		const latestActive = history.filter((entry) => !entry.isExtra && started(entry) <= now &&
+			started(entry) + entry.durationSeconds * 1000 > now)
+			.sort((a, b) => started(b) - started(a))[0];
 		if (!latestActive) {
-			resetHoldTimer();
+			if (activeHold && holdTimerStatus !== 'done') resetHoldTimer();
 			return;
 		}
-
-		const stretchIdx = currentSession.findIndex((s) => s.name === latestActive.stretch);
-		const holdIdx = currentSession[stretchIdx]?.holds.findIndex(
-			(h) => h.holdNumber === latestActive.holdNumber
-		);
-
-		if (stretchIdx === -1 || holdIdx === undefined || holdIdx === -1) {
-			const ensured = ensureStretchInSession(latestActive.stretch);
-			if (ensured) {
-				const nextStretchIdx = currentSession.findIndex(
-					(s) => s.name === latestActive.stretch
-				);
-				const nextHoldIdx = currentSession[nextStretchIdx]?.holds.findIndex(
-					(h) => h.holdNumber === latestActive.holdNumber
-				);
-				if (nextStretchIdx !== -1 && nextHoldIdx !== undefined && nextHoldIdx !== -1) {
-					startTimerForEntry(nextStretchIdx, nextHoldIdx, latestActive);
-					return;
-				}
-			}
-			resetHoldTimer();
-			return;
-		}
-
-		startTimerForEntry(stretchIdx, holdIdx, latestActive);
+		if (activeHold?.timestamp === latestActive.timestamp && activeHold.stretch === latestActive.stretch &&
+			activeHold.holdNumber === latestActive.holdNumber) return;
+		startTimerForEntry(latestActive);
 	}
 
 	function mergeInProgressSession(newSession: SessionStretch[]): SessionStretch[] {
@@ -326,18 +292,18 @@
 		});
 	}
 
-	$: todaysHistory = history.filter(
-		(entry) => new Date(entry.timestamp).toDateString() === todayString()
-	);
-
-	$: holdTimerLabel =
-		holdTimerStatus === 'done'
-			? 'Hold complete'
-			: `${Math.floor(holdTimeRemaining / 60)}:${String(holdTimeRemaining % 60).padStart(2, '0')}`;
-
-	// Recompute predicate when the active hold changes so rows stay in sync with the timer.
-	$: isActiveHold = (stretchIdx: number, holdIdx: number) =>
-		activeHold?.stretchIdx === stretchIdx && activeHold?.holdIdx === holdIdx;
+	$: dayHistory = history.filter((entry) => entryDay(entry) === selectedDay);
+	$: dayLabel = selectedDay === today ? 'Today' : new Date(`${selectedDay}T12:00:00`).toLocaleDateString(undefined, {
+		month: 'short', day: 'numeric'
+	});
+	$: holdTimerLabel = holdTimerStatus === 'done' ? 'Hold complete'
+		: `${Math.floor(holdTimeRemaining / 60)}:${String(holdTimeRemaining % 60).padStart(2, '0')}`;
+	$: isActiveHold = (stretchIdx: number, holdIdx: number) => {
+		const stretch = currentSession[stretchIdx];
+		const hold = stretch?.holds[holdIdx];
+		return !!activeHold && activeHold.stretch === stretch?.name && activeHold.holdNumber === hold?.holdNumber &&
+			activeHold.timestamp === hold?.timestamp;
+	};
 
 	$: totalHolds = currentSession.reduce((sum, stretch) => sum + stretch.holds.length, 0);
 	$: completedHolds = currentSession.reduce(
@@ -346,68 +312,28 @@
 	);
 	$: completionPercent = totalHolds === 0 ? 0 : Math.round((completedHolds / totalHolds) * 100);
 
-	const calculateStreak = (entries: HistoryEntry[]) => {
-		const timestamps = entries
-			.map((entry) => new Date(entry.timestamp).getTime())
-			.filter((ts) => !Number.isNaN(ts));
-		if (timestamps.length === 0) return { count: 0, hasToday: false };
-
-		const datesWithEntries = new Set(
-			timestamps.map((ts) => new Date(ts).toDateString())
-		);
-
-		const latestTs = Math.max(...timestamps);
-		const cursor = new Date(latestTs);
+	$: creditedDays = new Set(history.map(entryDay).filter((day) => day <= selectedDay));
+	function streakAt(days: Set<string>) {
+		let cursor = [...days].sort().at(-1);
 		let streak = 0;
-
-		while (datesWithEntries.has(cursor.toDateString())) {
-			streak += 1;
-			cursor.setDate(cursor.getDate() - 1);
+		while (cursor && days.has(cursor)) {
+			streak++;
+			cursor = shiftDay(cursor, -1);
 		}
-
-		return { count: streak, hasToday: datesWithEntries.has(todayString()) };
-	};
-
-	$: streakInfo = calculateStreak(history);
-	$: streakDays = streakInfo.count;
-	$: streakHasToday = streakInfo.hasToday;
+		return streak;
+	}
+	$: streakDays = streakAt(creditedDays);
+	$: streakOnDay = creditedDays.has(selectedDay);
+	$: monthlyAccordance = Math.round(100 * [...creditedDays].filter((day) =>
+		day.slice(0, 7) === selectedDay.slice(0, 7)).length / Number(selectedDay.slice(-2)));
 	$: holdLabelsMap = Object.fromEntries(
 		data.stretchTemplate.map((stretch) => [stretch.name, stretch.holdLabels ?? []])
 	);
-	$: weekDay = new Date().getDay();
-	$: autoRegimenLabel = `Auto (${data.regimenConfig.regimens[getEffectiveRegimen('auto', weekDay)].label.toLowerCase()} today)`;
-	$: regimenKey = `${regimenMode}-${weekDay}`;
-	$: if (ready && regimenKey !== lastRegimenKey) {
-		lastRegimenKey = regimenKey;
-		const effectiveRegimen = getEffectiveRegimen(regimenMode, weekDay);
-		const { template, missing } = getRegimenTemplate(data.stretchTemplate, effectiveRegimen);
-		regimenMissing = missing;
-		currentSession = mergeInProgressSession(createSession(template, history));
-		resumeActiveTimerFromHistory();
-	}
+	$: weekDay = new Date(`${selectedDay}T12:00:00`).getDay();
+	$: autoRegimenLabel = `Auto (${data.regimenConfig.regimens[getEffectiveRegimen('auto', weekDay)].label.toLowerCase()})`;
 
-	const calculateMonthlyAccordance = (entries: HistoryEntry[]) => {
-		const today = new Date();
-		const year = today.getFullYear();
-		const month = today.getMonth();
-		const daysSoFar = today.getDate();
-
-		if (daysSoFar === 0) return 0;
-
-		const datesWithEntries = new Set(
-			entries
-				.map((entry) => new Date(entry.timestamp))
-				.filter((d) => d.getFullYear() === year && d.getMonth() === month)
-				.map((d) => d.toDateString())
-		);
-
-		return Math.round((datesWithEntries.size / daysSoFar) * 100);
-	};
-
-	$: monthlyAccordance = calculateMonthlyAccordance(history);
-
-	async function startTemplateWatcher() {
-		const watcher = setInterval(async () => {
+	function startTemplateWatcher() {
+		templateWatcher = setInterval(async () => {
 			try {
 				const res = await fetch('/api/stretch-template-version', { cache: 'no-store' });
 				if (!res.ok) return;
@@ -420,8 +346,6 @@
 				console.error('Template watch failed', error);
 			}
 		}, 2000);
-
-		onDestroy(() => clearInterval(watcher));
 	}
 </script>
 
@@ -429,13 +353,13 @@
 	<title>Stretch Logger</title>
 </svelte:head>
 
-<div class="page">
+<div class="page" use:swipeDays>
 	<nav class="navbar">
 		<div class="navbar-top-row">
 			<h1>🧘 Stretch Logger</h1>
 			<div class="badges">
-				<div class={`summary-pill streak ${streakHasToday ? 'on' : 'off'}`} aria-live="polite">
-					<span class="pill-icon">{streakHasToday ? '🔥' : '🕯️'}</span>
+				<div class={`summary-pill streak ${streakOnDay ? 'on' : 'off'}`} aria-live="polite">
+					<span class="pill-icon">{streakOnDay ? '🔥' : '🕯️'}</span>
 					<span>{streakDays} day{streakDays === 1 ? '' : 's'} streak</span>
 				</div>
 				<div class="summary-pill" aria-live="polite">
@@ -447,7 +371,10 @@
 		<div class="navbar-controls">
 			<label class="regimen-select">
 				<span>Regimen</span>
-				<select bind:value={regimenMode} aria-label="Regimen">
+				<select value={regimenMode} on:change={(event) => {
+					regimenMode = event.currentTarget.value as RegimenMode;
+					rebuildSession(true);
+				}} aria-label="Regimen">
 					<option value="auto">{autoRegimenLabel}</option>
 					<option value="short">{data.regimenConfig.regimens.short.label}</option>
 					<option value="full">{data.regimenConfig.regimens.full.label}</option>
@@ -462,6 +389,7 @@
 		</div>
 	{:else}
 		<div class="content">
+			<DayNavigation day={selectedDay} {today} onSelect={selectDay} />
 			{#if loadError}
 				<div class="alert">{loadError}</div>
 			{/if}
@@ -472,7 +400,7 @@
 			{/if}
 			<section class="summary">
 				<div class="summary-card">
-					<div class="summary-label">Today</div>
+					<div class="summary-label">{dayLabel}</div>
 					<div class="summary-value">{completionPercent}%</div>
 					<div class="summary-sub">
 						{completedHolds} / {totalHolds} holds
@@ -482,29 +410,34 @@
 			<div class="summary-label">Streak</div>
 			<div class="summary-value">{streakDays}</div>
 			<div class="summary-sub">
-				{streakHasToday ? 'On fire' : 'Finish today to keep it lit'}
+				{streakOnDay ? 'On fire' : 'Log a hold for this day'}
 			</div>
 		</div>
 				<div class="summary-card">
 					<div class="summary-label">Monthly Accordance</div>
 					<div class="summary-value">{monthlyAccordance}%</div>
-					<div class="summary-sub">This month so far</div>
+					<div class="summary-sub">Through {dayLabel}</div>
 				</div>
 			</section>
-			{#each currentSession as stretch, stretchIdx}
-				<StretchCard
-					{stretch}
-					{stretchIdx}
-					onAdjustDuration={adjustDuration}
-					onSetDuration={setDurationFromInput}
-					onLogHold={handleHoldAction}
-					onUndoHold={undoHold}
-					{isActiveHold}
-					timerStatus={holdTimerStatus}
-				/>
-			{/each}
+			<fieldset class="entries" disabled={saving}>
+				{#key selectedDay}
+					<ExtraStretch templates={data.stretchTemplate} {dayLabel} onLog={logExtra} />
+				{/key}
+				{#each currentSession as stretch, stretchIdx}
+					<StretchCard
+						{stretch}
+						{stretchIdx}
+						onAdjustDuration={adjustDuration}
+						onSetDuration={setDurationFromInput}
+						onLogHold={handleHoldAction}
+						onUndoHold={undoHold}
+						{isActiveHold}
+						timerStatus={holdTimerStatus}
+					/>
+				{/each}
 
-			<HistoryList entries={todaysHistory} {holdLabelsMap} />
+				<HistoryList entries={dayHistory} {holdLabelsMap} {dayLabel} onUndoExtra={(entry) => changeEntry(entry, true)} />
+			</fieldset>
 		</div>
 	{/if}
 
@@ -525,7 +458,10 @@
 		color: #0f172a;
 	}
 
+	.entries { border: 0; min-width: 0; }
+
 	.page {
+		touch-action: pan-y pinch-zoom;
 		min-height: 100vh;
 	}
 

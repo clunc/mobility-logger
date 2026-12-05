@@ -3,6 +3,9 @@ export type HistoryEntry = {
 	holdNumber: number;
 	durationSeconds: number;
 	timestamp: string;
+	recordedAt?: string | null;
+	occurrenceDate?: string | null;
+	isExtra?: boolean;
 };
 
 export type HoldEntry = {

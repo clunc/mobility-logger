@@ -4,11 +4,37 @@ export const DEFAULT_HOLD_SECONDS = 65;
 
 export const todayString = () => new Date().toDateString();
 
-export function createSession(template: StretchTemplate[], history: HistoryEntry[]): SessionStretch[] {
-	const today = todayString();
+export function localDay(date = new Date()): string {
+	const month = String(date.getMonth() + 1).padStart(2, '0');
+	const day = String(date.getDate()).padStart(2, '0');
+	return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function shiftDay(day: string, offset: number): string {
+	const date = new Date(`${day}T12:00:00`);
+	date.setDate(date.getDate() + offset);
+	return localDay(date);
+}
+
+export const entryDay = (entry: HistoryEntry) =>
+	entry.occurrenceDate ?? localDay(new Date(entry.timestamp));
+
+export function entryTimes(day: string, now = new Date()) {
+	const recordedAt = now.toISOString();
+	if (day === localDay(now)) return { timestamp: recordedAt, occurrenceDate: day };
+
+	const credited = new Date(now);
+	const [year, month, date] = day.split('-').map(Number);
+	credited.setFullYear(year, month - 1, date);
+	return { timestamp: credited.toISOString(), recordedAt, occurrenceDate: day };
+}
+
+export function createSession(template: StretchTemplate[], history: HistoryEntry[], day = localDay()): SessionStretch[] {
+	const prior = history.filter((entry) => !entry.isExtra && entryDay(entry) <= day);
+	const selected = prior.filter((entry) => entryDay(entry) === day);
 
 	const cloneHold = (stretchTemplate: StretchTemplate): SessionStretch => {
-		const lastLogged = history.find((h) => h.stretch === stretchTemplate.name);
+		const lastLogged = prior.find((h) => h.stretch === stretchTemplate.name);
 		const defaultDurationSeconds = lastLogged
 			? lastLogged.durationSeconds
 			: stretchTemplate.defaultDurationSeconds ?? DEFAULT_HOLD_SECONDS;
@@ -16,19 +42,18 @@ export function createSession(template: StretchTemplate[], history: HistoryEntry
 		const totalHolds = Math.max(1, stretchTemplate.holdLabels?.length ?? 1);
 		const holds: HoldEntry[] = Array.from({ length: totalHolds }, (_, idx) => {
 			const holdNumber = idx + 1;
-			const todaysLog = history.find(
+			const dayLog = selected.find(
 				(h) =>
 					h.stretch === stretchTemplate.name &&
-					h.holdNumber === holdNumber &&
-					new Date(h.timestamp).toDateString() === today
+					h.holdNumber === holdNumber
 			);
 
-			if (todaysLog) {
+			if (dayLog) {
 				return {
 					holdNumber,
-					durationSeconds: todaysLog.durationSeconds,
+					durationSeconds: dayLog.durationSeconds,
 					completed: true,
-					timestamp: todaysLog.timestamp
+					timestamp: dayLog.timestamp
 				};
 			}
 

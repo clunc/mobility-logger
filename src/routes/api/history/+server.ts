@@ -1,19 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { appendHistory, deleteTodayEntry, readHistory } from '$lib/server/historyStore';
+import { appendHistory, deleteHistoryEntry, readHistory, isValidEntry } from '$lib/server/historyStore';
 import type { RequestHandler } from './$types';
-import type { HistoryEntry } from '$lib/types';
-
-const isValidEntry = (entry: unknown): entry is HistoryEntry => {
-	if (!entry || typeof entry !== 'object') return false;
-
-	const candidate = entry as Record<string, unknown>;
-	return (
-		typeof candidate.stretch === 'string' &&
-		typeof candidate.holdNumber === 'number' &&
-		typeof candidate.durationSeconds === 'number' &&
-		typeof candidate.timestamp === 'string'
-	);
-};
 
 export const GET: RequestHandler = async () => {
 	const history = await readHistory();
@@ -52,6 +39,6 @@ export const DELETE: RequestHandler = async ({ request }) => {
 		timestamp: string;
 	};
 
-	const deleted = await deleteTodayEntry({ stretch, holdNumber, timestamp });
+	const deleted = await deleteHistoryEntry({ stretch, holdNumber, timestamp });
 	return json({ ok: true, deleted });
 };

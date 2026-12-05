@@ -1,19 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { replaceHistory } from '$lib/server/historyStore';
+import { replaceHistory, isValidEntry } from '$lib/server/historyStore';
 import type { RequestHandler } from './$types';
-import type { HistoryEntry } from '$lib/types';
-
-const isValidEntry = (entry: unknown): entry is HistoryEntry => {
-	if (!entry || typeof entry !== 'object') return false;
-
-	const candidate = entry as Record<string, unknown>;
-	return (
-		typeof candidate.stretch === 'string' &&
-		typeof candidate.holdNumber === 'number' &&
-		typeof candidate.durationSeconds === 'number' &&
-		typeof candidate.timestamp === 'string'
-	);
-};
 
 export const POST: RequestHandler = async ({ request }) => {
 	const body = await request.json().catch(() => null);

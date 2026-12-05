@@ -2,6 +2,8 @@
 	import type { HistoryEntry } from '$lib/types';
 	import { formatTimestamp } from '$lib/stretch';
 
+	export let dayLabel: string;
+	export let onUndoExtra: (entry: HistoryEntry) => void;
 	export let entries: HistoryEntry[] = [];
 	export let holdLabelsMap: Record<string, string[] | undefined> = {};
 
@@ -14,14 +16,20 @@
 
 {#if entries.length > 0}
 	<section class="history-section">
-		<div class="history-title">Today's Stretches</div>
+		<div class="history-title">Stretches · {dayLabel}</div>
 		{#each entries as entry}
 			<article class="history-card">
 				<div class="history-header">
 					<span class="history-exercise">{formatEntryLabel(entry)}</span>
-					<span class="history-date">{formatTimestamp(entry.timestamp)}</span>
+					<span class="history-date">{entry.recordedAt && entry.recordedAt !== entry.timestamp ? 'Credited ' : ''}{formatTimestamp(entry.timestamp)}</span>
 				</div>
-				<div class="history-set">Hold for {entry.durationSeconds} seconds</div>
+				<div class="history-set">{entry.isExtra ? 'Extra hold' : 'Hold'} · {entry.durationSeconds} seconds</div>
+				{#if entry.recordedAt && entry.recordedAt !== entry.timestamp}
+					<div class="history-set">Entered {formatTimestamp(entry.recordedAt)}</div>
+				{/if}
+				{#if entry.isExtra}
+					<button class="undo" type="button" on:click={() => onUndoExtra(entry)}>Undo extra hold</button>
+				{/if}
 			</article>
 		{/each}
 	</section>
@@ -62,7 +70,7 @@
 
 	.history-date {
 		font-size: 13px;
-		color: #999;
+		color: #626c78;
 	}
 
 	.history-set {
@@ -70,6 +78,8 @@
 		color: #666;
 		padding: 4px 0;
 	}
+
+	.undo { padding: 8px 0; background: none; border: 0; color: #174e97; font: inherit; cursor: pointer; }
 
 	@media (max-width: 540px) {
 		.history-header {

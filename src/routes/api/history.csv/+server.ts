@@ -2,17 +2,14 @@ import { text } from '@sveltejs/kit';
 import { readHistory } from '$lib/server/historyStore';
 import type { RequestHandler } from './$types';
 
-function toCsv(rows: {
-	stretch: string;
-	holdNumber: number;
-	durationSeconds: number;
-	timestamp: string;
-}[]) {
-	const header = 'stretch,holdNumber,durationSeconds,timestamp';
-	const lines = rows.map((row) =>
-		[row.stretch, row.holdNumber.toString(), row.durationSeconds.toString(), row.timestamp].join(',')
-	);
+import type { HistoryEntry } from '$lib/types';
 
+function toCsv(rows: HistoryEntry[]) {
+	const header = 'stretch,holdNumber,durationSeconds,timestamp,recordedAt,occurrenceDate,isExtra';
+	const lines = rows.map((row) =>
+		[`"${row.stretch.replaceAll('"', '""')}"`, row.holdNumber, row.durationSeconds, row.timestamp,
+			row.recordedAt, row.occurrenceDate, Boolean(row.isExtra)].join(',')
+	);
 	return [header, ...lines].join('\n');
 }
 
