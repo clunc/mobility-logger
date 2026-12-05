@@ -380,6 +380,7 @@
 					<option value="full">{data.regimenConfig.regimens.full.label}</option>
 				</select>
 			</label>
+			<platform-theme-switch></platform-theme-switch>
 		</div>
 	</nav>
 
@@ -453,9 +454,9 @@
 
 	:global(body) {
 		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-		background: linear-gradient(180deg, #f8fbff 0%, #f4f7fb 40%, #eef2f7 100%);
+		background: linear-gradient(180deg, light-dark(#f8fbff, #061b38) 0%, light-dark(#f4f7fb, #141e2b) 40%, light-dark(#eef2f7, #17202a) 100%);
 		padding-bottom: 120px;
-		color: #0f172a;
+		color: light-dark(#0f172a, #b5c1de);
 	}
 
 	.entries { border: 0; min-width: 0; }
@@ -466,8 +467,8 @@
 	}
 
 	.navbar {
-		background: #ffffff;
-		color: #0f172a;
+		background: light-dark(#ffffff, #1a1e23);
+		color: light-dark(#0f172a, #b5c1de);
 		padding: 14px 20px;
 		display: flex;
 		justify-content: space-between;
@@ -476,7 +477,7 @@
 		top: 0;
 		z-index: 100;
 		box-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
-		border-bottom: 1px solid #e2e8f0;
+		border-bottom: 1px solid light-dark(#e2e8f0, #1b222d);
 	}
 
 	.navbar-top-row {
@@ -501,20 +502,20 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
+		background: light-dark(#f8fafc, #151f29);
+		border: 1px solid light-dark(#e2e8f0, #1b222d);
 		border-radius: 999px;
 		padding: 6px 10px;
 		font-size: 12px;
 		font-weight: 700;
-		color: #334155;
+		color: light-dark(#334155, #8b9bb2);
 	}
 
 	.regimen-select select {
 		border: 0;
 		background: transparent;
 		font-weight: 700;
-		color: #0f172a;
+		color: light-dark(#0f172a, #b5c1de);
 		padding-right: 4px;
 		cursor: pointer;
 	}
@@ -533,9 +534,9 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
-		background: #fff7ed;
-		color: #9a3412;
-		border: 1px solid #fed7aa;
+		background: light-dark(#fff7ed, #3a2306);
+		color: light-dark(#9a3412, #d56944);
+		border: 1px solid light-dark(#fed7aa, #502f0a);
 		padding: 8px 12px;
 		border-radius: 999px;
 		font-weight: 700;
@@ -543,15 +544,15 @@
 	}
 
 	.summary-pill.streak.off {
-		background: #f8fafc;
-		color: #475569;
-		border-color: #e2e8f0;
+		background: light-dark(#f8fafc, #151f29);
+		color: light-dark(#475569, #78879d);
+		border-color: light-dark(#e2e8f0, #1b222d);
 	}
 
 	.summary-pill.streak.on {
-		background: #fff7ed;
-		color: #9a3412;
-		border-color: #fed7aa;
+		background: light-dark(#fff7ed, #3a2306);
+		color: light-dark(#9a3412, #d56944);
+		border-color: light-dark(#fed7aa, #502f0a);
 	}
 
 	.pill-icon {
@@ -565,14 +566,14 @@
 	}
 
 	.loading {
-		color: #666;
+		color: light-dark(#666, #697991);
 		text-align: center;
 	}
 
 	.alert {
-		background: #fff4e5;
-		color: #9c4a00;
-		border: 1px solid #ffd7a8;
+		background: light-dark(#fff4e5, #3b2507);
+		color: light-dark(#9c4a00, #ea903f);
+		border: 1px solid light-dark(#ffd7a8, #513009);
 		border-radius: 8px;
 		padding: 10px 12px;
 		margin-bottom: 12px;
@@ -587,17 +588,17 @@
 	}
 
 	.summary-card {
-		background: white;
+		background: light-dark(white, #1a1e23);
 		border-radius: 12px;
 		padding: 14px 16px;
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-		border: 1px solid #eef1f6;
+		border: 1px solid light-dark(#eef1f6, #191f29);
 	}
 
 	.summary-label {
 		font-size: 12px;
 		font-weight: 700;
-		color: #6b7280;
+		color: light-dark(#6b7280, #5e6981);
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
 		margin-bottom: 6px;
@@ -606,12 +607,12 @@
 	.summary-value {
 		font-size: 28px;
 		font-weight: 800;
-		color: #0f172a;
+		color: light-dark(#0f172a, #b5c1de);
 	}
 
 	.summary-sub {
 		margin-top: 4px;
-		color: #6b7280;
+		color: light-dark(#6b7280, #5e6981);
 		font-size: 13px;
 	}
 

@@ -108,7 +108,7 @@
 		flex-direction: column;
 		gap: 10px;
 		padding: 12px 6px;
-		border-bottom: 1px solid #f0f0f0;
+		border-bottom: 1px solid light-dark(#f0f0f0, #1c2027);
 		position: relative;
 		border-radius: 10px;
 	}
@@ -136,80 +136,80 @@
 	}
 
 	.activeHold[data-state='active'] {
-		background: #e8f0ff;
+		background: light-dark(#e8f0ff, #07193b);
 		box-shadow: 0 10px 22px rgba(59, 130, 246, 0.25);
 	}
 
 	.activeHold[data-state='active']::before {
-		background: #1d4ed8;
+		background: light-dark(#1d4ed8, #2a4cac);
 	}
 
 	.activeHold[data-state='active'] .set-input {
-		background: #eff6ff;
-		border-color: #93c5fd;
+		background: light-dark(#eff6ff, #061d39);
+		border-color: light-dark(#93c5fd, #0c315a);
 		box-shadow: inset 0 1px 4px rgba(59, 130, 246, 0.18);
 	}
 
 	.activeHold[data-state='active'] .log-btn {
-		background: #2563eb;
+		background: light-dark(#2563eb, #20489f);
 		box-shadow: 0 3px 10px rgba(37, 99, 235, 0.32);
 	}
 
 	.activeHold[data-state='active'] .set-number {
-		color: #1d4ed8;
+		color: light-dark(#1d4ed8, #2a4cac);
 	}
 
 	.activeHold[data-state='warning'] {
-		background: #fff7ed;
+		background: light-dark(#fff7ed, #3a2306);
 		box-shadow: 0 10px 22px rgba(249, 115, 22, 0.24);
 	}
 
 	.activeHold[data-state='warning']::before {
-		background: #ea580c;
+		background: light-dark(#ea580c, #b8521e);
 	}
 
 	.activeHold[data-state='warning'] .set-input {
-		background: #fff1e6;
-		border-color: #fdba74;
+		background: light-dark(#fff1e6, #3b1e07);
+		border-color: light-dark(#fdba74, #6b3d0d);
 		box-shadow: inset 0 1px 4px rgba(234, 88, 12, 0.14);
 	}
 
 	.activeHold[data-state='warning'] .log-btn {
-		background: #f97316;
+		background: light-dark(#f97316, #a95317);
 		box-shadow: 0 3px 10px rgba(249, 115, 22, 0.28);
 	}
 
 	.activeHold[data-state='warning'] .set-number {
-		color: #ea580c;
+		color: light-dark(#ea580c, #b8521e);
 	}
 
 	.activeHold[data-state='done'] {
-		background: #ecfdf3;
+		background: light-dark(#ecfdf3, #0b351d);
 		box-shadow: 0 10px 22px rgba(34, 197, 94, 0.24);
 	}
 
 	.activeHold[data-state='done']::before {
-		background: #16a34a;
+		background: light-dark(#16a34a, #3dd073);
 	}
 
 	.activeHold[data-state='done'] .set-input {
-		background: #f0fdf4;
-		border-color: #86efac;
+		background: light-dark(#f0fdf4, #0c3318);
+		border-color: light-dark(#86efac, #175f31);
 		box-shadow: inset 0 1px 4px rgba(22, 163, 74, 0.14);
 	}
 
 	.activeHold[data-state='done'] .log-btn {
-		background: #22c55e;
+		background: light-dark(#22c55e, #31b160);
 		box-shadow: 0 3px 10px rgba(34, 197, 94, 0.24);
 	}
 
 	.activeHold[data-state='done'] .set-number {
-		color: #16a34a;
+		color: light-dark(#16a34a, #3dd073);
 	}
 
 	.set-number {
 		font-weight: 700;
-		color: #233143;
+		color: light-dark(#233143, #9daec4);
 		font-size: 14px;
 		letter-spacing: 0.02em;
 	}
@@ -240,7 +240,7 @@
 
 	.set-input-label {
 		font-size: 12px;
-		color: #5f6b7a;
+		color: light-dark(#5f6b7a, #64758b);
 		font-weight: 600;
 	}
 
@@ -251,8 +251,8 @@
 	}
 
 	.adjust-btn {
-		background: #007aff;
-		color: white;
+		background: light-dark(#007aff, #1563b9);
+		color: light-dark(white, #1a1e23);
 		border: none;
 		width: 44px;
 		height: 44px;
@@ -270,13 +270,13 @@
 	}
 
 	.adjust-btn:active {
-		background: #0051d5;
+		background: light-dark(#0051d5, #1862da);
 		transform: translateY(1px);
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
 	}
 
 	.adjust-btn:disabled {
-		background: #c8cdd6;
+		background: light-dark(#c8cdd6, #282d37);
 		cursor: not-allowed;
 		box-shadow: none;
 	}
@@ -284,14 +284,14 @@
 	.set-input {
 		flex: 1;
 		padding: 12px 10px;
-		border: 1px solid #d8dde6;
+		border: 1px solid light-dark(#d8dde6, #21262f);
 		border-radius: 12px;
 		font-size: 18px;
 		text-align: center;
 		min-width: 90px;
 		width: 100%;
 		min-height: 48px;
-		color: #18212f;
+		color: light-dark(#18212f, #b2bed1);
 		box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
 		appearance: textfield;
 		box-sizing: border-box;
@@ -305,18 +305,18 @@
 
 	.set-input:focus {
 		outline: none;
-		border-color: #007aff;
+		border-color: light-dark(#007aff, #1563b9);
 		box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
 	}
 
 	.set-input.completed {
-		background: #e8f5e9;
-		border-color: #4caf50;
+		background: light-dark(#e8f5e9, #172d19);
+		border-color: light-dark(#4caf50, #47894a);
 	}
 
 	.log-btn {
-		background: #007aff;
-		color: white;
+		background: light-dark(#007aff, #1563b9);
+		color: light-dark(white, #1a1e23);
 		border: none;
 		padding: 0 14px;
 		min-width: 64px;
@@ -334,27 +334,27 @@
 	}
 
 	.log-btn:active {
-		background: #0051d5;
+		background: light-dark(#0051d5, #1862da);
 		transform: translateY(1px);
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
 	}
 
 	.log-btn.undo-btn {
-		background: #ff3b30;
+		background: light-dark(#ff3b30, #961811);
 		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
 	}
 
 	.log-btn.active {
-		background: #0f766e;
+		background: light-dark(#0f766e, #66dbd2);
 	}
 
 	.log-btn.undo-btn:active {
-		background: #d32f2f;
+		background: light-dark(#d32f2f, #9a3131);
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
 	}
 
 	.log-btn:disabled {
-		background: #c8cdd6;
+		background: light-dark(#c8cdd6, #282d37);
 		cursor: not-allowed;
 		box-shadow: none;
 	}

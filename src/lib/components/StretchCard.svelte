@@ -43,17 +43,17 @@
 
 <style>
 	.card {
-		background: white;
+		background: light-dark(white, #1a1e23);
 		border-radius: 12px;
 		margin-bottom: 15px;
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 		overflow: hidden;
-		border: 1px solid #eef1f6;
+		border: 1px solid light-dark(#eef1f6, #191f29);
 	}
 
 	.card-header {
 		padding: 14px 16px;
-		border-bottom: 1px solid #f3f4f6;
+		border-bottom: 1px solid light-dark(#f3f4f6, #1b1f25);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -64,12 +64,12 @@
 		font-size: 18px;
 		font-weight: 600;
 		margin-bottom: 4px;
-		color: #172133;
+		color: light-dark(#172133, #adbad3);
 	}
 
 	.card-subtitle {
 		font-size: 13px;
-		color: #999;
+		color: light-dark(#999, #45505f);
 	}
 
 	.card-body {

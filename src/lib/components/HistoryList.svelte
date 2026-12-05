@@ -44,11 +44,11 @@
 		font-size: 18px;
 		font-weight: 600;
 		margin-bottom: 15px;
-		color: #333;
+		color: light-dark(#333, #a4aebd);
 	}
 
 	.history-card {
-		background: white;
+		background: light-dark(white, #1a1e23);
 		border-radius: 12px;
 		margin-bottom: 10px;
 		padding: 15px 16px;
@@ -65,21 +65,21 @@
 
 	.history-exercise {
 		font-weight: 600;
-		color: #333;
+		color: light-dark(#333, #a4aebd);
 	}
 
 	.history-date {
 		font-size: 13px;
-		color: #626c78;
+		color: light-dark(#626c78, #64758a);
 	}
 
 	.history-set {
 		font-size: 14px;
-		color: #666;
+		color: light-dark(#666, #697991);
 		padding: 4px 0;
 	}
 
-	.undo { padding: 8px 0; background: none; border: 0; color: #174e97; font: inherit; cursor: pointer; }
+	.undo { padding: 8px 0; background: none; border: 0; color: light-dark(#174e97, #4882d0); font: inherit; cursor: pointer; }
 
 	@media (max-width: 540px) {
 		.history-header {

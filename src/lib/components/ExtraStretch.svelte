@@ -57,11 +57,11 @@
 {#if confirmation && !open}<p role="status">{confirmation}</p>{/if}
 
 <style>
-	details { background: white; border: 1px solid #d5deea; border-radius: 12px; margin-bottom: 15px; }
-	p { color: #295840; margin: -4px 0 12px; font-size: 14px; }
-	summary { padding: 14px 16px; font-weight: 650; color: #234879; cursor: pointer; }
+	details { background: light-dark(white, #1a1e23); border: 1px solid light-dark(#d5deea, #1d2632); border-radius: 12px; margin-bottom: 15px; }
+	p { color: light-dark(#295840, #87bda2); margin: -4px 0 12px; font-size: 14px; }
+	summary { padding: 14px 16px; font-weight: 650; color: light-dark(#234879, #668ec4); cursor: pointer; }
 	form { display: grid; gap: 12px; padding: 0 16px 16px; }
 	label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
-	select, input, button { font: inherit; padding: 8px; border: 1px solid #aebaca; border-radius: 8px; min-height: 44px; min-width: 0; width: 100%; }
-	button { color: white; border: 0; background: #205daa; font-weight: 650; cursor: pointer; }
+	select, input, button { font: inherit; padding: 8px; border: 1px solid light-dark(#aebaca, #303944); border-radius: 8px; min-height: 44px; min-width: 0; width: 100%; }
+	button { color: light-dark(white, #1a1e23); border: 0; background: light-dark(#205daa, #3976c3); font-weight: 650; cursor: pointer; }
 </style>
