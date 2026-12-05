@@ -151,7 +151,7 @@
 	}
 
 	.activeHold[data-state='active'] .log-btn {
-		background: light-dark(#2563eb, var(--night-blue));
+		background: light-dark(#2563eb, var(--night-action));
 		box-shadow: 0 3px 10px rgba(37, 99, 235, 0.32);
 	}
 
@@ -175,7 +175,8 @@
 	}
 
 	.activeHold[data-state='warning'] .log-btn {
-		background: light-dark(#f97316, var(--night-amber));
+		color: light-dark(white, var(--night-amber));
+		background: light-dark(#f97316, var(--night-amber-tint));
 		box-shadow: 0 3px 10px rgba(249, 115, 22, 0.28);
 	}
 
@@ -199,7 +200,8 @@
 	}
 
 	.activeHold[data-state='done'] .log-btn {
-		background: light-dark(#22c55e, var(--night-green));
+		color: light-dark(white, var(--night-green));
+		background: light-dark(#22c55e, var(--night-green-tint));
 		box-shadow: 0 3px 10px rgba(34, 197, 94, 0.24);
 	}
 
@@ -251,8 +253,8 @@
 	}
 
 	.adjust-btn {
-		background: light-dark(#007aff, var(--night-blue));
-		color: light-dark(white, var(--night-ink));
+		background: light-dark(#007aff, var(--night-action));
+		color: white;
 		border: none;
 		width: 44px;
 		height: 44px;
@@ -315,8 +317,8 @@
 	}
 
 	.log-btn {
-		background: light-dark(#007aff, var(--night-blue));
-		color: light-dark(white, var(--night-ink));
+		background: light-dark(#007aff, var(--night-action));
+		color: white;
 		border: none;
 		padding: 0 14px;
 		min-width: 64px;
@@ -340,16 +342,19 @@
 	}
 
 	.log-btn.undo-btn {
-		background: light-dark(#ff3b30, var(--night-rose));
+		color: light-dark(white, var(--night-rose));
+		background: light-dark(#ff3b30, var(--night-rose-tint));
 		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
 	}
 
 	.log-btn.active {
-		background: light-dark(#0f766e, var(--night-teal));
+		color: light-dark(white, var(--night-teal));
+		background: light-dark(#0f766e, var(--night-teal-tint));
 	}
 
 	.log-btn.undo-btn:active {
-		background: light-dark(#d32f2f, var(--night-rose-pressed));
+		color: light-dark(white, var(--night-rose));
+		background: light-dark(#d32f2f, var(--night-rose-hover));
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
 	}
 

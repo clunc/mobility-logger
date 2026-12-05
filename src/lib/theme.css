@@ -1,30 +1,29 @@
 :root {
-  --night-page-top: #151e2b;
-  --night-page-middle: #121a25;
-  --night-page: #101720;
-  --night-surface: #1c2735;
-  --night-inset: #141e2a;
-  --night-raised: #29384a;
-  --night-line: #38495c;
-  --night-control-line: #75879d;
-  --night-text: #e9eff6;
-  --night-secondary: #c3d0df;
-  --night-muted: #a7b6c8;
-  --night-disabled-text: #96a6b8;
-  --night-ink: #101b2b;
-  --night-blue: #92bfff;
-  --night-blue-pressed: #79aaf1;
-  --night-blue-tint: #1e344c;
-  --night-blue-line: #57789b;
-  --night-amber: #ffd18d;
-  --night-amber-tint: #382e20;
-  --night-amber-line: #796244;
-  --night-green: #9ae0b9;
-  --night-green-tint: #20382f;
-  --night-green-line: #56866d;
-  --night-rose: #ffb2b9;
-  --night-rose-pressed: #f598a4;
-  --night-teal: #90ddd3;
+  --night-page-top: #1e1e1e;
+  --night-page-middle: #1e1e1e;
+  --night-page: #1e1e1e;
+  --night-surface: #252526;
+  --night-inset: #303030;
+  --night-raised: #383838;
+  --night-line: #484848;
+  --night-control-line: #797979;
+  --night-text: #d4d4d4;
+  --night-secondary: #cccccc;
+  --night-muted: #b0b0b0;
+  --night-disabled-text: #9d9d9d;
+  --night-action: #0e639c;
+  --night-blue: #82b7da;
+  --night-blue-pressed: #1172a8;
+  --night-blue-tint: #273239;
+  --night-blue-line: #547383;
+  --night-amber: #d7ba7d;
+  --night-amber-tint: #373227;
+  --night-amber-line: #776947;
+  --night-green: #b5cea8;
+  --night-green-tint: #2b342b;
+  --night-green-line: #64775b;
+  --night-rose: #f2a08c;
+  --night-teal: #79cbb8;
 }
 
 [data-platform-theme="dark"] :is(button, summary, select, input, textarea, a):focus-visible {
