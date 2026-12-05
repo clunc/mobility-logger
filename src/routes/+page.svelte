@@ -454,9 +454,9 @@
 
 	:global(body) {
 		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-		background: linear-gradient(180deg, light-dark(#f8fbff, #061b38) 0%, light-dark(#f4f7fb, #141e2b) 40%, light-dark(#eef2f7, #17202a) 100%);
+		background: linear-gradient(180deg, light-dark(#f8fbff, var(--night-page-top)) 0%, light-dark(#f4f7fb, var(--night-page-middle)) 40%, light-dark(#eef2f7, var(--night-page)) 100%);
 		padding-bottom: 120px;
-		color: light-dark(#0f172a, #b5c1de);
+		color: light-dark(#0f172a, var(--night-text));
 	}
 
 	.entries { border: 0; min-width: 0; }
@@ -467,8 +467,8 @@
 	}
 
 	.navbar {
-		background: light-dark(#ffffff, #1a1e23);
-		color: light-dark(#0f172a, #b5c1de);
+		background: light-dark(#ffffff, var(--night-surface));
+		color: light-dark(#0f172a, var(--night-text));
 		padding: 14px 20px;
 		display: flex;
 		justify-content: space-between;
@@ -477,7 +477,7 @@
 		top: 0;
 		z-index: 100;
 		box-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
-		border-bottom: 1px solid light-dark(#e2e8f0, #1b222d);
+		border-bottom: 1px solid light-dark(#e2e8f0, var(--night-line));
 	}
 
 	.navbar-top-row {
@@ -502,20 +502,20 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
-		background: light-dark(#f8fafc, #151f29);
-		border: 1px solid light-dark(#e2e8f0, #1b222d);
+		background: light-dark(#f8fafc, var(--night-inset));
+		border: 1px solid light-dark(#e2e8f0, var(--night-line));
 		border-radius: 999px;
 		padding: 6px 10px;
 		font-size: 12px;
 		font-weight: 700;
-		color: light-dark(#334155, #8b9bb2);
+		color: light-dark(#334155, var(--night-secondary));
 	}
 
 	.regimen-select select {
 		border: 0;
 		background: transparent;
 		font-weight: 700;
-		color: light-dark(#0f172a, #b5c1de);
+		color: light-dark(#0f172a, var(--night-text));
 		padding-right: 4px;
 		cursor: pointer;
 	}
@@ -534,9 +534,9 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
-		background: light-dark(#fff7ed, #3a2306);
-		color: light-dark(#9a3412, #d56944);
-		border: 1px solid light-dark(#fed7aa, #502f0a);
+		background: light-dark(#fff7ed, var(--night-amber-tint));
+		color: light-dark(#9a3412, var(--night-amber));
+		border: 1px solid light-dark(#fed7aa, var(--night-amber-line));
 		padding: 8px 12px;
 		border-radius: 999px;
 		font-weight: 700;
@@ -544,15 +544,15 @@
 	}
 
 	.summary-pill.streak.off {
-		background: light-dark(#f8fafc, #151f29);
-		color: light-dark(#475569, #78879d);
-		border-color: light-dark(#e2e8f0, #1b222d);
+		background: light-dark(#f8fafc, var(--night-inset));
+		color: light-dark(#475569, var(--night-muted));
+		border-color: light-dark(#e2e8f0, var(--night-line));
 	}
 
 	.summary-pill.streak.on {
-		background: light-dark(#fff7ed, #3a2306);
-		color: light-dark(#9a3412, #d56944);
-		border-color: light-dark(#fed7aa, #502f0a);
+		background: light-dark(#fff7ed, var(--night-amber-tint));
+		color: light-dark(#9a3412, var(--night-amber));
+		border-color: light-dark(#fed7aa, var(--night-amber-line));
 	}
 
 	.pill-icon {
@@ -566,14 +566,14 @@
 	}
 
 	.loading {
-		color: light-dark(#666, #697991);
+		color: light-dark(#666, var(--night-muted));
 		text-align: center;
 	}
 
 	.alert {
-		background: light-dark(#fff4e5, #3b2507);
-		color: light-dark(#9c4a00, #ea903f);
-		border: 1px solid light-dark(#ffd7a8, #513009);
+		background: light-dark(#fff4e5, var(--night-amber-tint));
+		color: light-dark(#9c4a00, var(--night-amber));
+		border: 1px solid light-dark(#ffd7a8, var(--night-amber-line));
 		border-radius: 8px;
 		padding: 10px 12px;
 		margin-bottom: 12px;
@@ -588,17 +588,17 @@
 	}
 
 	.summary-card {
-		background: light-dark(white, #1a1e23);
+		background: light-dark(white, var(--night-surface));
 		border-radius: 12px;
 		padding: 14px 16px;
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-		border: 1px solid light-dark(#eef1f6, #191f29);
+		border: 1px solid light-dark(#eef1f6, var(--night-line));
 	}
 
 	.summary-label {
 		font-size: 12px;
 		font-weight: 700;
-		color: light-dark(#6b7280, #5e6981);
+		color: light-dark(#6b7280, var(--night-muted));
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
 		margin-bottom: 6px;
@@ -607,12 +607,12 @@
 	.summary-value {
 		font-size: 28px;
 		font-weight: 800;
-		color: light-dark(#0f172a, #b5c1de);
+		color: light-dark(#0f172a, var(--night-text));
 	}
 
 	.summary-sub {
 		margin-top: 4px;
-		color: light-dark(#6b7280, #5e6981);
+		color: light-dark(#6b7280, var(--night-muted));
 		font-size: 13px;
 	}
 

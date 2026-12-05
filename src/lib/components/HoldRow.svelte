@@ -108,7 +108,7 @@
 		flex-direction: column;
 		gap: 10px;
 		padding: 12px 6px;
-		border-bottom: 1px solid light-dark(#f0f0f0, #1c2027);
+		border-bottom: 1px solid light-dark(#f0f0f0, var(--night-line));
 		position: relative;
 		border-radius: 10px;
 	}
@@ -136,80 +136,80 @@
 	}
 
 	.activeHold[data-state='active'] {
-		background: light-dark(#e8f0ff, #07193b);
+		background: light-dark(#e8f0ff, var(--night-blue-tint));
 		box-shadow: 0 10px 22px rgba(59, 130, 246, 0.25);
 	}
 
 	.activeHold[data-state='active']::before {
-		background: light-dark(#1d4ed8, #2a4cac);
+		background: light-dark(#1d4ed8, var(--night-blue-pressed));
 	}
 
 	.activeHold[data-state='active'] .set-input {
-		background: light-dark(#eff6ff, #061d39);
-		border-color: light-dark(#93c5fd, #0c315a);
+		background: light-dark(#eff6ff, var(--night-blue-tint));
+		border-color: light-dark(#93c5fd, var(--night-blue-line));
 		box-shadow: inset 0 1px 4px rgba(59, 130, 246, 0.18);
 	}
 
 	.activeHold[data-state='active'] .log-btn {
-		background: light-dark(#2563eb, #20489f);
+		background: light-dark(#2563eb, var(--night-blue));
 		box-shadow: 0 3px 10px rgba(37, 99, 235, 0.32);
 	}
 
 	.activeHold[data-state='active'] .set-number {
-		color: light-dark(#1d4ed8, #2a4cac);
+		color: light-dark(#1d4ed8, var(--night-blue));
 	}
 
 	.activeHold[data-state='warning'] {
-		background: light-dark(#fff7ed, #3a2306);
+		background: light-dark(#fff7ed, var(--night-amber-tint));
 		box-shadow: 0 10px 22px rgba(249, 115, 22, 0.24);
 	}
 
 	.activeHold[data-state='warning']::before {
-		background: light-dark(#ea580c, #b8521e);
+		background: light-dark(#ea580c, var(--night-amber));
 	}
 
 	.activeHold[data-state='warning'] .set-input {
-		background: light-dark(#fff1e6, #3b1e07);
-		border-color: light-dark(#fdba74, #6b3d0d);
+		background: light-dark(#fff1e6, var(--night-amber-tint));
+		border-color: light-dark(#fdba74, var(--night-amber-line));
 		box-shadow: inset 0 1px 4px rgba(234, 88, 12, 0.14);
 	}
 
 	.activeHold[data-state='warning'] .log-btn {
-		background: light-dark(#f97316, #a95317);
+		background: light-dark(#f97316, var(--night-amber));
 		box-shadow: 0 3px 10px rgba(249, 115, 22, 0.28);
 	}
 
 	.activeHold[data-state='warning'] .set-number {
-		color: light-dark(#ea580c, #b8521e);
+		color: light-dark(#ea580c, var(--night-amber));
 	}
 
 	.activeHold[data-state='done'] {
-		background: light-dark(#ecfdf3, #0b351d);
+		background: light-dark(#ecfdf3, var(--night-green-tint));
 		box-shadow: 0 10px 22px rgba(34, 197, 94, 0.24);
 	}
 
 	.activeHold[data-state='done']::before {
-		background: light-dark(#16a34a, #3dd073);
+		background: light-dark(#16a34a, var(--night-green));
 	}
 
 	.activeHold[data-state='done'] .set-input {
-		background: light-dark(#f0fdf4, #0c3318);
-		border-color: light-dark(#86efac, #175f31);
+		background: light-dark(#f0fdf4, var(--night-green-tint));
+		border-color: light-dark(#86efac, var(--night-green-line));
 		box-shadow: inset 0 1px 4px rgba(22, 163, 74, 0.14);
 	}
 
 	.activeHold[data-state='done'] .log-btn {
-		background: light-dark(#22c55e, #31b160);
+		background: light-dark(#22c55e, var(--night-green));
 		box-shadow: 0 3px 10px rgba(34, 197, 94, 0.24);
 	}
 
 	.activeHold[data-state='done'] .set-number {
-		color: light-dark(#16a34a, #3dd073);
+		color: light-dark(#16a34a, var(--night-green));
 	}
 
 	.set-number {
 		font-weight: 700;
-		color: light-dark(#233143, #9daec4);
+		color: light-dark(#233143, var(--night-secondary));
 		font-size: 14px;
 		letter-spacing: 0.02em;
 	}
@@ -240,7 +240,7 @@
 
 	.set-input-label {
 		font-size: 12px;
-		color: light-dark(#5f6b7a, #64758b);
+		color: light-dark(#5f6b7a, var(--night-muted));
 		font-weight: 600;
 	}
 
@@ -251,8 +251,8 @@
 	}
 
 	.adjust-btn {
-		background: light-dark(#007aff, #1563b9);
-		color: light-dark(white, #1a1e23);
+		background: light-dark(#007aff, var(--night-blue));
+		color: light-dark(white, var(--night-ink));
 		border: none;
 		width: 44px;
 		height: 44px;
@@ -270,13 +270,13 @@
 	}
 
 	.adjust-btn:active {
-		background: light-dark(#0051d5, #1862da);
+		background: light-dark(#0051d5, var(--night-blue-pressed));
 		transform: translateY(1px);
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
 	}
 
 	.adjust-btn:disabled {
-		background: light-dark(#c8cdd6, #282d37);
+		background: light-dark(#c8cdd6, var(--night-raised));
 		cursor: not-allowed;
 		box-shadow: none;
 	}
@@ -284,14 +284,14 @@
 	.set-input {
 		flex: 1;
 		padding: 12px 10px;
-		border: 1px solid light-dark(#d8dde6, #21262f);
+		border: 1px solid light-dark(#d8dde6, var(--night-control-line));
 		border-radius: 12px;
 		font-size: 18px;
 		text-align: center;
 		min-width: 90px;
 		width: 100%;
 		min-height: 48px;
-		color: light-dark(#18212f, #b2bed1);
+		color: light-dark(#18212f, var(--night-text));
 		box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
 		appearance: textfield;
 		box-sizing: border-box;
@@ -305,18 +305,18 @@
 
 	.set-input:focus {
 		outline: none;
-		border-color: light-dark(#007aff, #1563b9);
+		border-color: light-dark(#007aff, var(--night-blue));
 		box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
 	}
 
 	.set-input.completed {
-		background: light-dark(#e8f5e9, #172d19);
-		border-color: light-dark(#4caf50, #47894a);
+		background: light-dark(#e8f5e9, var(--night-green-tint));
+		border-color: light-dark(#4caf50, var(--night-green-line));
 	}
 
 	.log-btn {
-		background: light-dark(#007aff, #1563b9);
-		color: light-dark(white, #1a1e23);
+		background: light-dark(#007aff, var(--night-blue));
+		color: light-dark(white, var(--night-ink));
 		border: none;
 		padding: 0 14px;
 		min-width: 64px;
@@ -334,31 +334,34 @@
 	}
 
 	.log-btn:active {
-		background: light-dark(#0051d5, #1862da);
+		background: light-dark(#0051d5, var(--night-blue-pressed));
 		transform: translateY(1px);
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
 	}
 
 	.log-btn.undo-btn {
-		background: light-dark(#ff3b30, #961811);
+		background: light-dark(#ff3b30, var(--night-rose));
 		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
 	}
 
 	.log-btn.active {
-		background: light-dark(#0f766e, #66dbd2);
+		background: light-dark(#0f766e, var(--night-teal));
 	}
 
 	.log-btn.undo-btn:active {
-		background: light-dark(#d32f2f, #9a3131);
+		background: light-dark(#d32f2f, var(--night-rose-pressed));
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
 	}
 
 	.log-btn:disabled {
-		background: light-dark(#c8cdd6, #282d37);
+		background: light-dark(#c8cdd6, var(--night-raised));
 		cursor: not-allowed;
 		box-shadow: none;
 	}
 
+	:global(html[data-platform-theme="dark"]) button:disabled {
+		color: var(--night-disabled-text);
+	}
 	@media (max-width: 540px) {
 		.set-inputs {
 			grid-template-columns: minmax(140px, 1fr) 76px;

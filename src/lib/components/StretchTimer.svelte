@@ -70,8 +70,8 @@
 		bottom: 16px;
 		left: 50%;
 		transform: translateX(-50%);
-		background: light-dark(#007aff, #1563b9);
-		color: light-dark(white, #1a1e23);
+		background: light-dark(#007aff, var(--night-blue));
+		color: light-dark(white, var(--night-ink));
 		padding: 14px 28px;
 		border-radius: 999px;
 		font-size: 22px;
@@ -85,11 +85,11 @@
 	}
 
 	.stretch-timer.warning {
-		background: light-dark(#ff9500, #b97515);
+		background: light-dark(#ff9500, var(--night-amber));
 	}
 
 	.stretch-timer.done {
-		background: light-dark(#4caf50, #47894a);
+		background: light-dark(#4caf50, var(--night-green));
 	}
 
 	@media (max-width: 540px) {
@@ -105,12 +105,12 @@
 		bottom: 74px;
 		left: 50%;
 		transform: translateX(-50%);
-		background: light-dark(#fffbeb, #3a3006);
-		color: light-dark(#92400e, #da814b);
+		background: light-dark(#fffbeb, var(--night-amber-tint));
+		color: light-dark(#92400e, var(--night-amber));
 		padding: 8px 12px;
 		border-radius: 8px;
 		font-size: 13px;
-		border: 1px solid light-dark(#fcd34d, #836811);
+		border: 1px solid light-dark(#fcd34d, var(--night-amber-line));
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 		z-index: 1000;
 	}
